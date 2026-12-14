@@ -6,6 +6,7 @@ from openai import OpenAI
 from playwright.sync_api import sync_playwright
 
 QID = "q-night-chart-server"
+URL = "https://exam.sanand.workers.dev/tds-2026-09-ga6"
 MODEL = os.environ.get("MODEL", "openai/gpt-oss-120b")
 RUN_SECONDS = 5 * 3600 + 40 * 60
 
@@ -141,11 +142,17 @@ def main():
     end = time.time() + RUN_SECONDS
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        context = browser.new_context(storage_state=json.loads(os.environ["SESSION"]))
+        context = browser.new_context(storage_state=json.loads(os.environ.get("SESSION") or "{}"))
+        user = os.environ.get("GA6_USER", "").strip()
+        print("GA6_USER secret found:", bool(user), flush=True)
+        if user:
+            context.add_init_script(
+                "if (location.hostname === 'exam.sanand.workers.dev') "
+                f"localStorage.setItem('user', {json.dumps(user)});")
         page = context.new_page()
         while time.time() < end:
             try:
-                page.goto(os.environ["GA6_URL"], wait_until="networkidle")
+                page.goto(URL, wait_until="load")
                 link = page.locator(f"a[href*='questionId={QID}']").first
                 link.wait_for(state="attached", timeout=90000)
                 closed = page.get_by_text("No chart currently available").first.is_visible()
@@ -164,6 +171,8 @@ def main():
                 if checking:
                     try:
                         text = page.inner_text("body").lower()
+                        print("Page title:", page.title() if "@" not in page.title() else "(hidden)")
+                        print("Characters on page:", len(text))
                         print("Still loading questions:", "loading questions" in text)
                         print("Page has 'login':", "login" in text)
                         print("Page has 'sign in':", "sign in" in text)
