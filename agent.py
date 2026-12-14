@@ -162,6 +162,14 @@ def main():
                 # Print only the error type: full messages can contain private links.
                 print("Problem:", type(e).__name__, flush=True)
                 if checking:
+                    try:
+                        text = page.inner_text("body").lower()
+                        print("Page has 'sign in':", "sign in" in text)
+                        print("Page has 'the chart without a csv':", "the chart without a csv" in text)
+                        print("Page has 'no chart currently':", "no chart currently" in text)
+                        print("Chart links found:", page.locator(f"a[href*='{QID}']").count())
+                    except Exception:
+                        print("Could not read the page. Check the GA6_URL secret.")
                     sys.exit(1)
             time.sleep(30)
 
