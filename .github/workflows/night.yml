@@ -1,0 +1,31 @@
+name: night-chart
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check or run"
+        default: "check"
+  schedule:
+    - cron: "7 * * * *"
+concurrency:
+  group: night-chart
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright openai requests
+      - run: playwright install --with-deps chromium
+      - run: python agent.py ${{ inputs.mode }}
+        env:
+          GA6_URL: ${{ secrets.GA6_URL }}
+          SESSION: ${{ secrets.SESSION }}
+          AIPIPE_TOKEN: ${{ secrets.AIPIPE_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
