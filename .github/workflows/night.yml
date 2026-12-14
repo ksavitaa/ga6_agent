@@ -25,7 +25,7 @@ jobs:
       - run: playwright install --with-deps chromium
       - run: python agent.py ${{ inputs.mode }}
         env:
-          GA6_URL: ${{ secrets.GA6_URL }}
+          GA6_USER: ${{ secrets.GA6_USER }}
           SESSION: ${{ secrets.SESSION }}
           AIPIPE_TOKEN: ${{ secrets.AIPIPE_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
