@@ -147,7 +147,7 @@ def main():
             try:
                 page.goto(os.environ["GA6_URL"], wait_until="networkidle")
                 link = page.locator(f"a[href*='questionId={QID}']").first
-                link.wait_for(state="attached", timeout=20000)
+                link.wait_for(state="attached", timeout=90000)
                 closed = page.get_by_text("No chart currently available").first.is_visible()
                 if checking:
                     print("Signed in and question found. Chart open:", not closed)
@@ -164,6 +164,8 @@ def main():
                 if checking:
                     try:
                         text = page.inner_text("body").lower()
+                        print("Still loading questions:", "loading questions" in text)
+                        print("Page has 'login':", "login" in text)
                         print("Page has 'sign in':", "sign in" in text)
                         print("Page has 'the chart without a csv':", "the chart without a csv" in text)
                         print("Page has 'no chart currently':", "no chart currently" in text)
