@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 QID = "q-night-chart-server"
 URL = "https://exam.sanand.workers.dev/tds-2026-09-ga6"
-MODELS = ["openai/gpt-oss-120b", "anthropic/claude-haiku-5.5", "google/gemini-3.8-flash"]
+MODELS = ["gpt-5.4-nano", "gpt-5.4-mini", "gpt-5-nano"]
 RUN_SECONDS = 5 * 3600 + 40 * 60
 
 
@@ -62,7 +62,7 @@ def solve_with(context, url, model):
 
     page.on("response", keep)
     page.goto(url, wait_until="networkidle")
-    client = OpenAI(api_key=os.environ["AIPIPE_TOKEN"], base_url="https://aipipe.org/openrouter/v1", timeout=60, max_retries=1)
+    client = OpenAI(api_key=os.environ["AIPIPE_TOKEN"], base_url="https://aipipe.org/openai/v1", timeout=60, max_retries=1)
     start = "Page text:\n" + page.inner_text("body")[:6000] + "\nHTML:\n" + page.content()[:12000]
     messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": start}]
     steps = []
