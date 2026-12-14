@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 QID = "q-night-chart-server"
 URL = "https://exam.sanand.workers.dev/tds-2026-09-ga6"
-MODEL = os.environ.get("MODEL", "openai/gpt-oss-120b")
+MODELS = ["openai/gpt-oss-120b", "anthropic/claude-haiku-5.5", "google/gemini-3.8-flash"]
 RUN_SECONDS = 5 * 3600 + 40 * 60
 
 
@@ -48,7 +48,7 @@ def sweep(page, selector):
     return seen
 
 
-def solve(context, url):
+def solve_with(context, url, model):
     page = context.new_page()
     downloads = []
 
@@ -62,12 +62,12 @@ def solve(context, url):
 
     page.on("response", keep)
     page.goto(url, wait_until="networkidle")
-    client = OpenAI(api_key=os.environ["AIPIPE_TOKEN"], base_url="https://aipipe.org/openrouter/v1")
+    client = OpenAI(api_key=os.environ["AIPIPE_TOKEN"], base_url="https://aipipe.org/openrouter/v1", timeout=60, max_retries=1)
     start = "Page text:\n" + page.inner_text("body")[:6000] + "\nHTML:\n" + page.content()[:12000]
     messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": start}]
     steps = []
     for _ in range(25):
-        msg = client.chat.completions.create(model=MODEL, messages=messages, tools=TOOLS).choices[0].message
+        msg = client.chat.completions.create(model=model, messages=messages, tools=TOOLS).choices[0].message
         messages.append(msg.model_dump(exclude_none=True))
         if not msg.tool_calls:
             messages.append({"role": "user", "content": "Keep going and use a tool."})
@@ -97,6 +97,20 @@ def solve(context, url):
                              "content": json.dumps(result, default=str)[:12000]})
     page.close()
     raise RuntimeError("agent ran out of steps")
+
+
+def solve(context, url):
+    for model in MODELS:
+        before = list(context.pages)
+        try:
+            print("Trying", model, flush=True)
+            return solve_with(context, url, model)
+        except Exception as e:
+            print(model, "failed:", type(e).__name__, flush=True)
+            for extra in context.pages:
+                if extra not in before:
+                    extra.close()
+    raise RuntimeError("all models failed")
 
 
 def publish(report, steps):
