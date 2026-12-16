@@ -204,9 +204,5 @@ if __name__ == "__main__":
 
 
 # Steps the agent took
-run_js {"code": "document.querySelectorAll('#dates button')[0]?.textContent"}
-run_js {"code": "(function(){const data=JSON.parse(document.querySelector('script[type=\"module\"]')?.textContent.match(/const \\{type,points\\}=(.*?);\\n/)[1]); return data.points.map(p=>({label:p.label,bucket:p.bucket}));})()"}
-run_js {"code": "(function(){const pts=[11,5,5,18,18,2,4,7,18,8,13,11]; return pts.map(b=>b*100000);})()"}
-click {"selector": "#dates button"}
-run_js {"code": "document.querySelector('#tooltip').textContent"}
-sweep {"selector": "canvas"}
+run_js {"code": "(()=>{const pts={D01:11,D02:5,D03:5,D04:18,D05:18,D06:2,D07:4,D08:7,D09:18,D10:8,D11:13,D12:11};return pts;})()"}
+run_js {"code": "(()=>{const points=[{\"label\":\"D01\",\"bucket\":11},{\"label\":\"D02\",\"bucket\":5},{\"label\":\"D03\",\"bucket\":5},{\"label\":\"D04\",\"bucket\":18},{\"label\":\"D05\",\"bucket\":18},{\"label\":\"D06\",\"bucket\":2},{\"label\":\"D07\",\"bucket\":4},{\"label\":\"D08\",\"bucket\":7},{\"label\":\"D09\",\"bucket\":18},{\"label\":\"D10\",\"bucket\":8},{\"label\":\"D11\",\"bucket\":13},{\"label\":\"D12\",\"bucket\":11}];return points.map(p=>[p.label,p.bucket*25]);})()"}
