@@ -204,6 +204,3 @@ if __name__ == "__main__":
 
 
 # Steps the agent took
-run_js {"code": "(function(){const s=document.querySelector('script[type=\"module\"]')?.textContent||''; return {has:s.includes('\"points\"'), textLen:s.length};})()"}
-run_js {"code": "(function(){const s=document.querySelector('script[type=\"module\"]')?.textContent||''; const m=s.match(/const \\{type,points\\}=([\\s\\S]*?);\\n/); return m?m[1].slice(0,200):null;})()"}
-run_js {"code": "(function(){const s=document.querySelector('script[type=\"module\"]')?.textContent||''; const m=s.match(/const \\{type,points\\}=([\\s\\S]*?);\\nconst canvas/); if(!m) return null; const objStr=m[1]; const obj=Function('return '+objStr)(); return obj;})()"}
