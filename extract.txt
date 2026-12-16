@@ -204,3 +204,7 @@ if __name__ == "__main__":
 
 
 # Steps the agent took
+run_js {"code": "(function(){const s=document.querySelector('script[type=\"module\"]')?.textContent||''; const m=s.match(/\"points\":(\\[.*\\])\\}\\s*;?/s); return s.includes('points')})()"}
+run_js {"code": "(()=>{const s=document.querySelector('script[type=\"module\"]').textContent; const obj=s.match(/const \\{type,points\\}=(\\{\"type\"[\\s\\S]*?\\});\\n/); return obj&&obj[1] ? 'found': 'no';})()"}
+run_js {"code": "(()=>{const s=document.querySelector('script[type=\"module\"]').textContent; const m=s.match(/const \\{type,points\\}=(\\{\"type\"[\\s\\S]*?\\})\\s*;\\n?/); return m[1].slice(0,50);})()"}
+run_js {"code": "(()=>{const s=document.querySelector('script[type=\"module\"]').textContent; const m=s.match(/const \\{type,points\\}=(\\{\"type\"[\\s\\S]*?\\});/); const obj=eval('('+m[1]+')'); const out={}; obj.points.forEach(p=>out[p.label]=p.bucket*13); return out;})()"}
