@@ -204,6 +204,9 @@ if __name__ == "__main__":
 
 
 # Steps the agent took
-run_js {"code": "document.querySelector('canvas')?.__data || null"}
-run_js {"code": "document.querySelector('script[type=\"module\"]')?.textContent.includes('points')"}
-run_js {"code": "(() => {const s=[...document.querySelectorAll('script[type=\"module\"]')].map(x=>x.textContent).join('\\n'); const m=s.match(/\"points\":\\[(.*)\\]\\s*\\}/s); return m?m[1].slice(0,200):null;})()"}
+run_js {"code": "document.querySelectorAll('#dates button')[0]?.textContent"}
+run_js {"code": "(function(){const data=JSON.parse(document.querySelector('script[type=\"module\"]')?.textContent.match(/const \\{type,points\\}=(.*?);\\n/)[1]); return data.points.map(p=>({label:p.label,bucket:p.bucket}));})()"}
+run_js {"code": "(function(){const pts=[11,5,5,18,18,2,4,7,18,8,13,11]; return pts.map(b=>b*100000);})()"}
+click {"selector": "#dates button"}
+run_js {"code": "document.querySelector('#tooltip').textContent"}
+sweep {"selector": "canvas"}
