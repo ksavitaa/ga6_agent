@@ -204,3 +204,6 @@ if __name__ == "__main__":
 
 
 # Steps the agent took
+run_js {"code": "document.querySelector('canvas')?.__data || null"}
+run_js {"code": "document.querySelector('script[type=\"module\"]')?.textContent.includes('points')"}
+run_js {"code": "(() => {const s=[...document.querySelectorAll('script[type=\"module\"]')].map(x=>x.textContent).join('\\n'); const m=s.match(/\"points\":\\[(.*)\\]\\s*\\}/s); return m?m[1].slice(0,200):null;})()"}
