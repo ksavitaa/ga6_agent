@@ -204,5 +204,6 @@ if __name__ == "__main__":
 
 
 # Steps the agent took
-run_js {"code": "(()=>{const pts={D01:11,D02:5,D03:5,D04:18,D05:18,D06:2,D07:4,D08:7,D09:18,D10:8,D11:13,D12:11};return pts;})()"}
-run_js {"code": "(()=>{const points=[{\"label\":\"D01\",\"bucket\":11},{\"label\":\"D02\",\"bucket\":5},{\"label\":\"D03\",\"bucket\":5},{\"label\":\"D04\",\"bucket\":18},{\"label\":\"D05\",\"bucket\":18},{\"label\":\"D06\",\"bucket\":2},{\"label\":\"D07\",\"bucket\":4},{\"label\":\"D08\",\"bucket\":7},{\"label\":\"D09\",\"bucket\":18},{\"label\":\"D10\",\"bucket\":8},{\"label\":\"D11\",\"bucket\":13},{\"label\":\"D12\",\"bucket\":11}];return points.map(p=>[p.label,p.bucket*25]);})()"}
+run_js {"code": "(function(){const s=document.querySelector('script[type=\"module\"]')?.textContent||''; return {has:s.includes('\"points\"'), textLen:s.length};})()"}
+run_js {"code": "(function(){const s=document.querySelector('script[type=\"module\"]')?.textContent||''; const m=s.match(/const \\{type,points\\}=([\\s\\S]*?);\\n/); return m?m[1].slice(0,200):null;})()"}
+run_js {"code": "(function(){const s=document.querySelector('script[type=\"module\"]')?.textContent||''; const m=s.match(/const \\{type,points\\}=([\\s\\S]*?);\\nconst canvas/); if(!m) return null; const objStr=m[1]; const obj=Function('return '+objStr)(); return obj;})()"}
