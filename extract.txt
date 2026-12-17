@@ -209,3 +209,5 @@ if __name__ == "__main__":
 
 
 # Steps the agent took
+network_data {"contains": ""}
+run_js {"code": "(()=>{const canvas=document.querySelector('canvas');return document.querySelector('script[type=\"module\"]')?.textContent || null;})()"}
