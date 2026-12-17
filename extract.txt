@@ -209,9 +209,3 @@ if __name__ == "__main__":
 
 
 # Steps the agent took
-run_js {"code": "(()=>{const w1=Array.from(document.querySelectorAll('#dates button')).map(b=>b.textContent);return {rangeSel:document.querySelector('#range').value,buttons:w1};})()"}
-network_data {"contains": "bucket"}
-run_js {"code": "(()=>{const txt=document.querySelector('script[type=\"module\"]').textContent; const m=txt.match(/const \\{type,points\\}=([^;]+);/); return {m:m&&m[1].slice(0,80)} })()"}
-run_js {"code": "(()=>{const txt=document.querySelector('script[type=\"module\"]').textContent; const m=txt.match(/const \\{type,points\\}=(\\{[\\s\\S]*?\\})\\};/); if(!m) return 'no match'; const obj=eval('('+m[1]+')'); return {type:obj.type, count:obj.points.length, first:obj.points[0], last:obj.points[obj.points.length-1]};})()"}
-run_js {"code": "(()=>{const txt=document.querySelector('script[type=\"module\"]').textContent; const start=txt.indexOf('const {type,points}'); const sub=txt.slice(start, start+2000); return sub.includes('points') ? sub.slice(0,500) : sub;})()"}
-run_js {"code": "(()=>{const txt=document.querySelector('script[type=\"module\"]').textContent; const start=txt.indexOf('const {type,points}'); const end=txt.indexOf('};', start); const frag=txt.slice(start, end+1); const obj=eval('('+frag.replace('const {type,points}=', '').replace(/;$/,'')+')'); return obj;})()"}
