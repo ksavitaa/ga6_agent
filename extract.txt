@@ -209,12 +209,9 @@ if __name__ == "__main__":
 
 
 # Steps the agent took
-run_js {"code": "const data=JSON.parse(document.querySelector('script[type=\"module\"]').textContent.match(/const \\{type,points\\}=(.*?);\\n/)[1]); data"}
-run_js {"code": "(() => {const sel=document.querySelector('#range'); const option=[...sel.options].map(o=>({value:o.value,text:o.textContent})); return option;})()"}
-run_js {"code": "(() => {const canvas=document.querySelector('canvas');return canvas.width;})()"}
-run_js {"code": "(()=>{const sel=document.querySelector('#range');const points=JSON.parse(document.querySelector('script[type=\"module\"]').textContent.match(/const \\{type,points\\}=(.*?);\\n/)[1]).points; const buckets=points.map(p=>p.bucket); return {labels:points.map(p=>p.label),buckets};})()"}
-run_js {"code": "(()=>{const range=document.querySelector('#range');range.value='0';range.dispatchEvent(new Event('change'));return Array.from(document.querySelector('#dates').querySelectorAll('button')).map(b=>b.textContent);})()"}
-run_js {"code": "(()=>{const range=document.querySelector('#range');range.value='1';range.dispatchEvent(new Event('change'));return Array.from(document.querySelector('#dates').querySelectorAll('button')).map(b=>b.textContent);})()"}
-run_js {"code": "(()=>{const {points}=JSON.parse(document.querySelector('script[type=\"module\"]').textContent.match(/const \\{type,points\\}=(.*?);\\n/)[1]); return points.reduce((acc,p)=>{acc[p.label]=p.bucket;return acc;},{});})()"}
-run_js {"code": "(()=>{const canvas=document.querySelector('canvas');const rect=canvas.getBoundingClientRect();const e=new PointerEvent('pointermove',{clientX:rect.left+200,clientY:rect.top+50});canvas.dispatchEvent(e);return document.querySelector('#tooltip').textContent;})()"}
-run_js {"code": "(()=>{const visibleType=(()=>{const canvas=document.querySelector('canvas');canvas.focus();return true})();return null;})()"}
+run_js {"code": "(() => { const w = [...document.querySelectorAll('#dates button')].map(b=>b.textContent); return {currentDates:w, range: document.querySelector('#range').value}; })()"}
+run_js {"code": "(() => { const p = (window.points||[]); return {total:p.length, labels:p.map(x=>x.label).join(',')}; })()"}
+run_js {"code": "(()=>window.__chartData||null)()"}
+run_js {"code": "(()=>{const s=document.querySelector('script[type=\"module\"]');return s? s.textContent.slice(0,200):null})()"}
+run_js {"code": "(()=>{const txt=document.querySelector('script[type=\"module\"]').textContent; const m=txt.match(/\"points\":\\[(.*)\\]\\s*\\};/s); return m?m[1].slice(0,200):null})()"}
+run_js {"code": "(()=>{const txt=document.querySelector('script[type=\"module\"]').textContent; const start=txt.indexOf('{\"type\"'); const end=txt.indexOf('};', start); const slice=txt.slice(start, end+1); const obj=JSON.parse(slice); return {type: obj.type, points: obj.points};})()"}
