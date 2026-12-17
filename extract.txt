@@ -209,5 +209,7 @@ if __name__ == "__main__":
 
 
 # Steps the agent took
-network_data {"contains": "points"}
-network_data {"contains": "bucket"}
+run_js {"code": "const s=document.querySelector('script[type=\"module\"]').textContent; const m=s.match(/\"points\":(\\[[\\s\\S]*?\\])\\}/); m[1].slice(0,50)"}
+run_js {"code": "// return visible points for both ranges by running the same logic as changeRange\nconst script=document.querySelector('script[type=\"module\"]').textContent;\nconst data=JSON.parse(script.match(/const \\{type,points\\}=([\\s\\S]*?);\\n/)[1]);\nconst pts=data.points; const type=data.type;\nconst size=6; // bar\nconst week1=pts.slice(0,size).map(p=>({label:p.label,bucket:p.bucket}));\nconst week2=pts.slice(size,2*size).map(p=>({label:p.label,bucket:p.bucket}));\n({week1,week2, size, total:pts.length})"}
+run_js {"code": "// verify by sweeping tooltip over first and second button labels\nconst tip=document.querySelector('#tooltip'); const dates=document.querySelector('#dates');\nconst btn0=dates.querySelectorAll('button')[0]; btn0.click();\nsetTimeout(()=>({tooltip:tip.textContent, val:document.querySelector('#tooltip img')?tip.textContent:''}),0);"}
+run_js {"code": "// extract points array substring safely\nconst script=document.querySelector('script[type=\"module\"]').textContent;\nconst arr=script.match(/\\\"points\\\":(\\[[\\s\\S]*?\\])\\s*\\};?/)[1];\nconst points=JSON.parse(arr);\nconst week1=points.slice(0,6);\nconst week2=points.slice(6,12);\n({week1:week1.map(p=>({label:p.label,bucket:p.bucket})), week2:week2.map(p=>({label:p.label,bucket:p.bucket}))})"}
