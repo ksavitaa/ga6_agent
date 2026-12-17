@@ -164,12 +164,17 @@ def main():
                 "if (location.hostname === 'exam.sanand.workers.dev') "
                 f"localStorage.setItem('user', {json.dumps(user)});")
         page = context.new_page()
+        checks, last_note = 0, 0
         while time.time() < end:
             try:
                 page.goto(URL, wait_until="load")
                 link = page.locator(f"a[href*='questionId={QID}']").first
                 link.wait_for(state="attached", timeout=90000)
                 closed = page.get_by_text("No chart currently available").first.is_visible()
+                checks += 1
+                if time.time() - last_note > 600:
+                    last_note = time.time()
+                    print(f"Still watching: {checks} checks so far, chart open: {not closed}", flush=True)
                 if checking:
                     print("Signed in and question found. Chart open:", not closed)
                     return
@@ -204,13 +209,5 @@ if __name__ == "__main__":
 
 
 # Steps the agent took
-run_js {"code": "(()=>{const m=document.querySelector('script[type=\"module\"]')?.textContent||''; return m.includes('bucket') ? 'has-script': 'no';})()"}
-network_data {"contains": "71f894decc1961308148c441"}
-run_js {"code": "(()=>{const t=document.querySelector('script[type=\"module\"]')?.textContent||''; const m=t.match(/\\\"points\\\"\\s*:\\s*(\\[.*\\])\\s*}/s); return m?m[1].slice(0,200):null;})()"}
-run_js {"code": "(()=>{const t=document.querySelector('script[type=\"module\"]')?.textContent||''; const m=t.match(/\"points\"\\s*:\\s*(\\[\\{[\\s\\S]*?\\]\\})/); return !!m;})()"}
-run_js {"code": "(()=>{const t=document.querySelector('script[type=\"module\"]')?.textContent||''; const m=t.match(/\"points\"\\s*:\\s*(\\[[\\s\\S]*?\\])\\s*\\};/); if(!m) return null; const arr=JSON.parse(m[1]); return arr.map(p=>p.bucket);})()"}
-run_js {"code": "(()=>{const t=document.querySelector('script[type=\"module\"]')?.textContent||''; const m=t.match(/\"points\"\\s*:\\s*(\\[[\\s\\S]*?\\])\\s*,\\s*\"type\"/); return m?JSON.parse(m[1]):null;})()"}
-sweep {"selector": "#dates button"}
-run_js {"code": "(()=>{const t=document.querySelector('script[type=\"module\"]')?.textContent||''; const m=t.match(/\"points\"\\s*:\\s*(\\[[\\s\\S]*?\\])\\s*\\}/); if(!m) return null; const arr=JSON.parse(m[1]); return arr.map(p=>({label:p.label,bucket:p.bucket,image:!!p.image}));})()"}
-run_js {"code": "(()=>{const kb=document.querySelector('canvas'); const t=document.querySelector('script[type=\"module\"]')?.textContent||''; const m=t.match(/\"points\"\\s*:\\s*(\\[[\\s\\S]*?\\])\\s*,\\s*\"type\"/); const arr=m?JSON.parse(m[1]):[]; return arr.map(p=>({label:p.label, usd:p.bucket*1000}));})()"}
-run_js {"code": "(()=>{const t=document.querySelector('script[type=\"module\"]')?.textContent||''; const m=t.match(/\"points\"\\s*:\\s*(\\[[\\s\\S]*?\\])\\s*,\\s*\"type\"/); if(!m) return null; const arr=JSON.parse(m[1]); return arr.map(p=>p.bucket*1000);})()"}
+network_data {"contains": "points"}
+network_data {"contains": "bucket"}
