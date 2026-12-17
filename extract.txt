@@ -204,7 +204,6 @@ if __name__ == "__main__":
 
 
 # Steps the agent took
-run_js {"code": "(function(){const s=document.querySelector('script[type=\"module\"]')?.textContent||''; const m=s.match(/\"points\":(\\[.*\\])\\}\\s*;?/s); return s.includes('points')})()"}
-run_js {"code": "(()=>{const s=document.querySelector('script[type=\"module\"]').textContent; const obj=s.match(/const \\{type,points\\}=(\\{\"type\"[\\s\\S]*?\\});\\n/); return obj&&obj[1] ? 'found': 'no';})()"}
-run_js {"code": "(()=>{const s=document.querySelector('script[type=\"module\"]').textContent; const m=s.match(/const \\{type,points\\}=(\\{\"type\"[\\s\\S]*?\\})\\s*;\\n?/); return m[1].slice(0,50);})()"}
-run_js {"code": "(()=>{const s=document.querySelector('script[type=\"module\"]').textContent; const m=s.match(/const \\{type,points\\}=(\\{\"type\"[\\s\\S]*?\\});/); const obj=eval('('+m[1]+')'); const out={}; obj.points.forEach(p=>out[p.label]=p.bucket*13); return out;})()"}
+run_js {"code": "(()=>{const pts=JSON.parse(document.querySelector('script[type=\"module\"]').textContent.match(/const \\{type,points\\}=(.*?);\\nconst canvas/)[1]); return pts.points.map(p=>[p.label,p.bucket]);})()"}
+run_js {"code": "(()=>{const canvas=document.querySelector('canvas'); const rect=canvas.getBoundingClientRect(); return {w:rect.width,h:rect.height};})()"}
+run_js {"code": "(()=>{const script=[...document.scripts].find(s=>s.type==='module'); const m=script.textContent.match(/const \\{type,points\\}=([\\s\\S]*?)\\};/); return m?m[1].trim():null;})()"}
