@@ -209,5 +209,10 @@ if __name__ == "__main__":
 
 
 # Steps the agent took
-network_data {"contains": ""}
-run_js {"code": "(()=>{const canvas=document.querySelector('canvas');return document.querySelector('script[type=\"module\"]')?.textContent || null;})()"}
+run_js {"code": "(()=>{const data=(()=>{const m=document.querySelector('script[type=\"module\"]')?.textContent||''; return m;})(); return data.includes('points')})()"}
+run_js {"code": "(()=>{const m=document.querySelector('script[type=\"module\"]').textContent; const ptsStr=/const \\{type,points\\}=([^;]+);/s.exec(m)[1]; const jsonStr=ptsStr.replace(/^\\{/,'{').replace(/\\btype\\b/,'\"type\"').replace(/\\bpoints\\b/,'\"points\"'); // not reliable\n return ptsStr.slice(0,120);})()"}
+run_js {"code": "(()=>{const html=document.documentElement.innerHTML; const m=/\"points\":\\[(.*?)\\]\\s*\\}/s.exec(html); if(!m) return null; return m[1].slice(0,2000);})()"}
+run_js {"code": "(()=>{const html=document.documentElement.innerHTML; const ptsText=/const \\{type,points\\}=([^;]+);/s.exec(html)[1]; const pointsPart=ptsText; // slice in original script text\n const re=/\\{\"label\":\"(D\\d+)\",\"bucket\":(\\d+),/g; let m; const res=[]; while((m=re.exec(pointsPart))!==null){res.push({label:m[1],bucket:Number(m[2])});} return res;})()"}
+run_js {"code": "(()=>{const html=document.documentElement.innerHTML; const ptsText=/const \\{type,points\\}=([^;]+);/s.exec(html)[1]; const re=/\"label\":\"(D\\d+)\",\"bucket\":(\\d+)/g; let m; const res=[]; while((m=re.exec(ptsText))!==null){res.push({label:m[1],bucket:Number(m[2])});} return res;})()"}
+run_js {"code": "(()=>{const m=document.querySelector('script[type=\"module\"]').textContent; const pts=JSON.stringify(m.match(/\"label\":\"D01\"[\\s\\S]*$/)); return m.includes('D12');})()"}
+run_js {"code": "(()=>{const m=document.querySelector('script[type=\"module\"]').textContent; const re=/{\"label\":\"(D\\d+)\",\"bucket\":(\\d+)/g; let r; const out=[]; while((r=re.exec(m))!==null){out.push({label:r[1],bucket:Number(r[2])});} return out;})()"}
