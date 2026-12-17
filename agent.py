@@ -164,12 +164,17 @@ def main():
                 "if (location.hostname === 'exam.sanand.workers.dev') "
                 f"localStorage.setItem('user', {json.dumps(user)});")
         page = context.new_page()
+        checks, last_note = 0, 0
         while time.time() < end:
             try:
                 page.goto(URL, wait_until="load")
                 link = page.locator(f"a[href*='questionId={QID}']").first
                 link.wait_for(state="attached", timeout=90000)
                 closed = page.get_by_text("No chart currently available").first.is_visible()
+                checks += 1
+                if time.time() - last_note > 600:
+                    last_note = time.time()
+                    print(f"Still watching: {checks} checks so far, chart open: {not closed}", flush=True)
                 if checking:
                     print("Signed in and question found. Chart open:", not closed)
                     return
