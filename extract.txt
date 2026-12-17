@@ -209,19 +209,13 @@ if __name__ == "__main__":
 
 
 # Steps the agent took
-run_js {"code": "(() => ({points: (function(){ const txt=document.documentElement.innerHTML; const m=txt.match(/\"points\":\\[(.*?)\\]\\}\\);/s); return null; })()}))()"}
-run_js {"code": "(() => { const txt=document.body.innerHTML; return {hasTooltip: !!document.querySelector('#tooltip')}; })()"}
-click {"selector": "#range"}
-network_data {"contains": "points"}
-run_js {"code": "(() => { const range=document.querySelector('#range'); return {value: range.value, options:[...range.options].map(o=>({value:o.value,text:o.text}))}; })()"}
-run_js {"code": "(() => { const btns=[...document.querySelectorAll('#dates button')]; return btns.map(b=>b.textContent); })()"}
-run_js {"code": "(() => { const pts=[...document.querySelectorAll('#dates button')]; return pts.map(b=>({label:b.textContent, html:b.outerHTML})); })()"}
-run_js {"code": "(() => { return {tooltip: document.querySelector('#tooltip').textContent}; })()"}
-click {"selector": "#dates button:nth-child(1)"}
-run_js {"code": "(() => { const tip=document.querySelector('#tooltip'); return tip.innerText; })()"}
-run_js {"code": "(() => { const labels=[...document.querySelectorAll('#dates button')].map(b=>b.textContent); const buckets=[]; const original=window.points; return {labels, hasWindowPoints: !!original}; })()"}
-run_js {"code": "(() => { const scripts=[...document.querySelectorAll('script[type=\"module\"]')].map(s=>s.textContent); return {count:scripts.length, hasPointsText:scripts.some(t=>t.includes('\"points\"'))}; })()"}
-run_js {"code": "(() => { const s=document.querySelector('script[type=\"module\"]').textContent; const m=s.match(/\"points\"\\s*:\\s*\\[(.*?)]\\s*}\\s*;\\s*const canvas/s); return m?m[1].slice(0,200):null; })()"}
-run_js {"code": "(() => { const s=document.querySelector('script[type=\"module\"]').textContent; const m=s.match(/const \\{type,points\\}=([^;]+);/s); return m?m[1].slice(0,50):null; })()"}
-run_js {"code": "(() => { const s=document.querySelector('script[type=\"module\"]').textContent; const m=s.match(/const \\{type,points\\}=\\{\"type\":\"bar\",\"points\":(\\[.*?\\])\\};/s); return {found:!!m, len:m?m[1].length:null}; })()"}
-run_js {"code": "(() => { const s=document.querySelector('script[type=\"module\"]').textContent; const m=s.match(/const \\{type,points\\}=\\{\"type\":\"bar\",\"points\":(\\[.*?\\])\\};/s); const arr=eval(m[1]); const buckets=Object.fromEntries(arr.map(p=>[p.label,p.bucket])); return buckets; })()"}
+run_js {"code": "(()=>{const canvas=document.querySelector('canvas');canvas.dispatchEvent(new PointerEvent('pointermove',{clientX:canvas.getBoundingClientRect().left+120,clientY:canvas.getBoundingClientRect().top+10,bubbles:true})); return 'moved';})()"}
+run_js {"code": "(()=>{const range=document.querySelector('#range');range.value='0';range.dispatchEvent(new Event('change',{bubbles:true})); return visible = null;})()"}
+run_js {"code": "(()=>{const range=document.querySelector('#range');range.value='1';range.dispatchEvent(new Event('change',{bubbles:true})); return true;})()"}
+run_js {"code": "(()=>{const canvas=document.querySelector('canvas');const buttons=[...document.querySelectorAll('#dates button')];return {btnCount:buttons.length, labels:buttons.map(b=>b.textContent)};})()"}
+run_js {"code": "(()=>{const selBtn=(n)=>document.querySelector(`#dates button:nth-child(${n})`); selBtn(1).click(); return document.querySelector('#tooltip').innerText;})()"}
+run_js {"code": "(()=>{selBtn=(n)=>document.querySelector(`#dates button:nth-child(${n})`); selBtn(2).click(); return document.querySelector('#tooltip').innerText;})()"}
+run_js {"code": "(()=>{selBtn=(n)=>document.querySelector(`#dates button:nth-child(${n})`); selBtn(3).click(); return document.querySelector('#tooltip').innerText;})()"}
+run_js {"code": "(()=>{selBtn=(n)=>document.querySelector(`#dates button:nth-child(${n})`); selBtn(4).click(); return document.querySelector('#tooltip').innerText;})()"}
+run_js {"code": "(()=>{selBtn=(n)=>document.querySelector(`#dates button:nth-child(${n})`); selBtn(5).click(); return document.querySelector('#tooltip').innerText;})()"}
+run_js {"code": "(()=>{selBtn=(n)=>document.querySelector(`#dates button:nth-child(${n})`); selBtn(6).click(); return document.querySelector('#tooltip').innerText;})()"}
