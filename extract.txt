@@ -209,6 +209,17 @@ if __name__ == "__main__":
 
 
 # Steps the agent took
-run_js {"code": "window.points"}
-run_js {"code": "(()=>{const r=document.querySelector('#range');return r? r.value : null;})()"}
-run_js {"code": "(()=>Array.from(document.querySelectorAll('#dates button')).map(b=>b.textContent))()"}
+run_js {"code": "document.querySelector('#range').value"}
+run_js {"code": "(()=>window.points)"}
+run_js {"code": "(()=>{const s=document.querySelector('script[type=\"module\"]')?.textContent||''; return s.includes('\"points\"');})()"}
+run_js {"code": "(()=>{const s=document.querySelector('script[type=\"module\"]')?.textContent||''; const m=s.match(/points\\s*:\\s*(\\[\\{[\\s\\S]*?\\}\\]\\s*\\})/); return m?m[0].slice(0,200):null})()"}
+run_js {"code": "(()=>{const s=document.querySelector('script[type=\"module\"]')?.textContent||''; const start=s.indexOf('\"points\"'); return [start, s.length].join(',');})()"}
+run_js {"code": "(()=>{const s=document.querySelector('script[type=\"module\"]')?.textContent||''; const idx=s.indexOf('\"points\"'); const sub=s.slice(idx); const p=sub.indexOf(']};'); return p;})()"}
+run_js {"code": "(()=>{const s=document.querySelector('script[type=\"module\"]')?.textContent||''; const sub=s.slice(s.indexOf('points')); const json=sub.substring(sub.indexOf('['), sub.indexOf('}]};')+2); return json.slice(0,500);})()"}
+run_js {"code": "(()=>{const s=document.querySelector('script[type=\"module\"]')?.textContent||''; const sub=s.slice(s.indexOf('points')); const start=sub.indexOf('['); const end=sub.indexOf('}]},'); return sub.slice(start,end+3);})()"}
+run_js {"code": "(()=>{const s=document.querySelector('script[type=\"module\"]')?.textContent||''; const m=s.match(/\"points\"\\s*:\\s*(\\[([\\s\\S]*?)\\])\\s*\\}\\s*;\\s*const canvas/); return m?m[1].slice(0,100):null})()"}
+run_js {"code": "(()=>{const s=document.querySelector('script[type=\"module\"]')?.textContent||''; const m=s.match(/\"points\"\\s*:\\s*(\\[[\\s\\S]*?\\])\\s*\\s*\\}\\s*;\\s*const canvas/); return m?m[1].length:null})()"}
+run_js {"code": "(()=>{const s=document.querySelector('script[type=\"module\"]')?.textContent||''; const m=s.match(/\"points\"\\s*:\\s*(\\[[\\s\\S]*?\\])\\s*\\}/); const arrStr=m[1]; const arr=Function('return '+arrStr)(); return arr.map(p=>[p.label,p.bucket]);})()"}
+run_js {"code": "(()=>{const buckets=[8,11,16,9,2,12]; const sum=buckets.reduce((a,b)=>a+b,0); return sum})()"}
+run_js {"code": "(()=>{document.querySelector('#range').value='1'; document.querySelector('#range').dispatchEvent(new Event('change',{bubbles:true})); const tip=document.querySelector('#tooltip').textContent; return tip;})()"}
+run_js {"code": "(()=>{const sel=document.querySelector('#range'); sel.value='1'; sel.dispatchEvent(new Event('change',{bubbles:true})); return true;})()"}
