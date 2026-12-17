@@ -209,9 +209,8 @@ if __name__ == "__main__":
 
 
 # Steps the agent took
-run_js {"code": "(() => { const w = [...document.querySelectorAll('#dates button')].map(b=>b.textContent); return {currentDates:w, range: document.querySelector('#range').value}; })()"}
-run_js {"code": "(() => { const p = (window.points||[]); return {total:p.length, labels:p.map(x=>x.label).join(',')}; })()"}
-run_js {"code": "(()=>window.__chartData||null)()"}
-run_js {"code": "(()=>{const s=document.querySelector('script[type=\"module\"]');return s? s.textContent.slice(0,200):null})()"}
-run_js {"code": "(()=>{const txt=document.querySelector('script[type=\"module\"]').textContent; const m=txt.match(/\"points\":\\[(.*)\\]\\s*\\};/s); return m?m[1].slice(0,200):null})()"}
-run_js {"code": "(()=>{const txt=document.querySelector('script[type=\"module\"]').textContent; const start=txt.indexOf('{\"type\"'); const end=txt.indexOf('};', start); const slice=txt.slice(start, end+1); const obj=JSON.parse(slice); return {type: obj.type, points: obj.points};})()"}
+run_js {"code": "(()=>{const pts=JSON.parse(document.querySelector('script[type=\"module\"]').textContent.match(/\"points\":(\\[.*?\\])}/s)[1]);return pts.map(p=>({label:p.label,bucket:p.bucket}));})()"}
+run_js {"code": "(()=>{const m=document.querySelector('script[type=\"module\"]').textContent;const obj=JSON.parse(m.match(/const \\{type,points\\}=(\\{[\\s\\S]*?\\});\\n/s)[1]);return {type:obj.type, buckets: obj.points.map(p=>({label:p.label,bucket:p.bucket}))};})()"}
+run_js {"code": "(()=>{const m=document.querySelector('script[type=\"module\"]').textContent;const obj=JSON.parse(m.match(/const \\{type,points\\}=(\\{[\\s\\S]*?\\});\\n/s)[1]);const points=obj.points;const week1=points.slice(0,6);const week2=points.slice(6,12);return {week1:week1.map(p=>[p.label,p.bucket]),week2:week2.map(p=>[p.label,p.bucket])};})()"}
+run_js {"code": "(()=>{const m=document.querySelector('script[type=\"module\"]').textContent;return m.includes('310-p.bucket*13');})()"}
+run_js {"code": "(()=>{const pts=JSON.parse(document.querySelector('script[type=\"module\"]').textContent.match(/\"points\":(\\[.*?\\])}/s)[1]);return pts.slice(0,2).map(p=>p.bucket);})()"}
