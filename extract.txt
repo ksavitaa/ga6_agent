@@ -204,6 +204,13 @@ if __name__ == "__main__":
 
 
 # Steps the agent took
-run_js {"code": "(()=>{const pts=JSON.parse(document.querySelector('script[type=\"module\"]').textContent.match(/const \\{type,points\\}=(.*?);\\nconst canvas/)[1]); return pts.points.map(p=>[p.label,p.bucket]);})()"}
-run_js {"code": "(()=>{const canvas=document.querySelector('canvas'); const rect=canvas.getBoundingClientRect(); return {w:rect.width,h:rect.height};})()"}
-run_js {"code": "(()=>{const script=[...document.scripts].find(s=>s.type==='module'); const m=script.textContent.match(/const \\{type,points\\}=([\\s\\S]*?)\\};/); return m?m[1].trim():null;})()"}
+run_js {"code": "(()=>{const m=document.querySelector('script[type=\"module\"]')?.textContent||''; return m.includes('bucket') ? 'has-script': 'no';})()"}
+network_data {"contains": "71f894decc1961308148c441"}
+run_js {"code": "(()=>{const t=document.querySelector('script[type=\"module\"]')?.textContent||''; const m=t.match(/\\\"points\\\"\\s*:\\s*(\\[.*\\])\\s*}/s); return m?m[1].slice(0,200):null;})()"}
+run_js {"code": "(()=>{const t=document.querySelector('script[type=\"module\"]')?.textContent||''; const m=t.match(/\"points\"\\s*:\\s*(\\[\\{[\\s\\S]*?\\]\\})/); return !!m;})()"}
+run_js {"code": "(()=>{const t=document.querySelector('script[type=\"module\"]')?.textContent||''; const m=t.match(/\"points\"\\s*:\\s*(\\[[\\s\\S]*?\\])\\s*\\};/); if(!m) return null; const arr=JSON.parse(m[1]); return arr.map(p=>p.bucket);})()"}
+run_js {"code": "(()=>{const t=document.querySelector('script[type=\"module\"]')?.textContent||''; const m=t.match(/\"points\"\\s*:\\s*(\\[[\\s\\S]*?\\])\\s*,\\s*\"type\"/); return m?JSON.parse(m[1]):null;})()"}
+sweep {"selector": "#dates button"}
+run_js {"code": "(()=>{const t=document.querySelector('script[type=\"module\"]')?.textContent||''; const m=t.match(/\"points\"\\s*:\\s*(\\[[\\s\\S]*?\\])\\s*\\}/); if(!m) return null; const arr=JSON.parse(m[1]); return arr.map(p=>({label:p.label,bucket:p.bucket,image:!!p.image}));})()"}
+run_js {"code": "(()=>{const kb=document.querySelector('canvas'); const t=document.querySelector('script[type=\"module\"]')?.textContent||''; const m=t.match(/\"points\"\\s*:\\s*(\\[[\\s\\S]*?\\])\\s*,\\s*\"type\"/); const arr=m?JSON.parse(m[1]):[]; return arr.map(p=>({label:p.label, usd:p.bucket*1000}));})()"}
+run_js {"code": "(()=>{const t=document.querySelector('script[type=\"module\"]')?.textContent||''; const m=t.match(/\"points\"\\s*:\\s*(\\[[\\s\\S]*?\\])\\s*,\\s*\"type\"/); if(!m) return null; const arr=JSON.parse(m[1]); return arr.map(p=>p.bucket*1000);})()"}
