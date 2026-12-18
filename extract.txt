@@ -291,14 +291,15 @@ if __name__ == "__main__":
 
 
 # Steps the agent took
-run_js {"code": "(() => { const pts = [{label:'D01',bucket:18},{label:'D02',bucket:18},{label:'D03',bucket:14},{label:'D04',bucket:3},{label:'D05',bucket:15},{label:'D06',bucket:13},{label:'D07',bucket:13},{label:'D08',bucket:7},{label:'D09',bucket:14},{label:'D10',bucket:19},{label:'D11',bucket:19},{label:'D12',bucket:11}]; return pts.map(p => ({...p, value: p.bucket * 5000})); })()"}
+run_js {"code": "(() => { const imgs=[...document.querySelectorAll('#tooltip img')].map(img=>img.src); return {tooltip:document.querySelector('#tooltip').textContent, imgs}; })()"}
 sweep {"selector": "canvas"}
-run_js {"code": "(() => { const imgs = [...document.querySelectorAll('img')].map(img => ({alt: img.alt, src: img.src})); return imgs; })()"}
-run_js {"code": "(() => { const sel=document.querySelector('#range'); const out=[]; for (const v of ['0','1']) { sel.value=v; sel.dispatchEvent(new Event('change',{bubbles:true})); out.push({week:v, buttons:[...document.querySelectorAll('#dates button')].map(b=>b.textContent), tooltip:document.querySelector('#tooltip').textContent}); } return out; })()"}
-network_data {"contains": "data:image/png;base64"}
-sweep {"selector": "#dates button:nth-child(1)"}
-click {"selector": "#dates button:nth-child(1)"}
-run_js {"code": "(() => { const sel=document.querySelector('#range'); sel.value='0'; sel.dispatchEvent(new Event('change',{bubbles:true})); const canvas=document.querySelector('canvas'); const rect=canvas.getBoundingClientRect(); const x=rect.left+rect.width*0.1; const y=rect.top+rect.height*0.5; return {w:rect.width,h:rect.height}; })()"}
-sweep {"selector": "canvas"}
-run_js {"code": "(() => { const img = document.querySelector('#tooltip img'); return img ? img.src : 'noimg'; })()"}
-run_js {"code": "(() => { const b64=document.querySelector('#tooltip img').src.split(',')[1]; const bin=atob(b64); return [...bin].map(c=>c.charCodeAt(0)).slice(0,80); })()"}
+click {"selector": "#range"}
+run_js {"code": "(() => { const b64=[...document.querySelectorAll('#tooltip img')].map(img=>img.src); return {text:document.querySelector('#tooltip').textContent, b64}; })()"}
+click {"selector": "button:nth-child(1)"}
+run_js {"code": "(() => { const data=[]; const btns=[...document.querySelectorAll('#dates button')]; btns.forEach((b,i)=>b.click()); return [...document.querySelectorAll('#dates button')].map((b,i)=>{b.click(); return document.querySelector('#tooltip img').src;}); })()"}
+run_js {"code": "(() => { const map={}; const btns=[...document.querySelectorAll('#dates button')]; btns.forEach((b,i)=>{b.click(); map[b.textContent]=document.querySelector('#tooltip img').src;}); return map; })()"}
+run_js {"code": "(() => { const sel=document.querySelector('#range'); sel.value='1'; sel.dispatchEvent(new Event('change',{bubbles:true})); return [...document.querySelectorAll('#dates button')].map(b=>b.textContent); })()"}
+run_js {"code": "(() => { const map={}; [...document.querySelectorAll('#dates button')].forEach(b=>{b.click(); map[b.textContent]=document.querySelector('#tooltip img').src;}); return map; })()"}
+run_js {"code": "(() => { const s=[...document.querySelectorAll('#tooltip img')].map(img=>img.src); return s[0]||null; })()"}
+run_js {"code": "(() => { const cv=document.querySelector('canvas'); const ctx=cv.getContext('2d'); const d=ctx.getImageData(0,0,cv.width,cv.height).data; return {w:cv.width,h:cv.height,sum:[...d.slice(0,40)]}; })()"}
+run_js {"code": "(() => { const pts=[]; const range=document.querySelector('#range'); const sel=document.querySelector('#tooltip'); const map={}; for (const v of ['0','1']) { range.value=v; range.dispatchEvent(new Event('change',{bubbles:true})); [...document.querySelectorAll('#dates button')].forEach(b=>{b.click(); map[b.textContent]=sel.querySelector('img').src;}); } return map; })()"}
