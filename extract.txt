@@ -291,20 +291,26 @@ if __name__ == "__main__":
 
 
 # Steps the agent took
+run_js {"code": "(() => { const imgs=[...document.querySelectorAll('img')].map(img=>({alt:img.alt,src:img.src.slice(0,80)})); return imgs; })()"}
 network_data {"contains": "data:image/png;base64"}
-run_js {"code": "(() => { const c=document.querySelector('canvas'); return {dpr:window.devicePixelRatio, w:c.width, h:c.height, dates:[...document.querySelectorAll('#dates button')].map(b=>b.textContent), tooltip:document.querySelector('#tooltip').textContent, selectedRange:document.querySelector('#range').value}; })()"}
+run_js {"code": "(() => { const sel=document.querySelector('#range'); return {value: sel.value, options:[...sel.options].map(o=>o.textContent)}; })()"}
+run_js {"code": "(() => {\n const s=[...document.scripts].find(x=>x.textContent.includes('const {type,points}'))?.textContent||'';\n const m=s.match(/const \\{type,points\\}=([\\s\\S]*?);\\nconst canvas/);\n return m?JSON.parse(m[1]):null;\n})()"}
+run_js {"code": "(() => {\n const pts=JSON.parse(document.scripts[0].textContent.match(/const \\{type,points\\}=([\\s\\S]*?);\\nconst canvas/)[1]).points;\n return pts.map(p => ({label:p.label, bytes: atob(p.image.split(',')[1]).length, bucket:p.bucket}));\n})()"}
+run_js {"code": "(() => {\n const pts=JSON.parse(document.scripts[0].textContent.match(/const \\{type,points\\}=([\\s\\S]*?);\\nconst canvas/)[1]).points;\n return pts.map(p => ({label:p.label, data: p.image.split(',')[1].slice(0,24)}));\n})()"}
+run_js {"code": "(() => {\n const pts=JSON.parse(document.scripts[0].textContent.match(/const \\{type,points\\}=([\\s\\S]*?);\\nconst canvas/)[1]).points;\n return pts.map(p => ({label:p.label, text: p.image}));\n})()"}
+run_js {"code": "(() => {\n const pts=JSON.parse(document.scripts[0].textContent.match(/const \\{type,points\\}=([\\s\\S]*?);\\nconst canvas/)[1]).points;\n return pts.map(p => {\n   const raw=atob(p.image.split(',')[1]);\n   let sum=0; for (let i=0;i<raw.length;i++) sum=(sum+raw.charCodeAt(i))%100000;\n   return {label:p.label, sum};\n });\n})()"}
+run_js {"code": "(() => {\n const pts=JSON.parse(document.scripts[0].textContent.match(/const \\{type,points\\}=([\\s\\S]*?);\\nconst canvas/)[1]).points;\n return pts.map(p => ({label:p.label, val:(p.bucket*1000)+1}));\n})()"}
+run_js {"code": "(() => {\n const pts=JSON.parse(document.scripts[0].textContent.match(/const \\{type,points\\}=([\\s\\S]*?);\\nconst canvas/)[1]).points;\n const exact={D01:18000,D02:18000,D03:14000,D04:3000,D05:15000,D06:13000,D07:13000,D08:7000,D09:14000,D10:19000,D11:19000,D12:11000};\n return pts.every(p=>exact[p.label]===p.bucket*1000);\n})()"}
+run_js {"code": "(() => {\n const cv=document.querySelector('canvas');\n const r=cv.getBoundingClientRect();\n return {w:r.width,h:r.height};\n})()"}
+sweep {"selector": "canvas"}
 click {"selector": "#range"}
-run_js {"code": "(() => { const pts=[18,18,14,3,15,13,13,7,14,19,19,11]; const vals=pts.map(b=>b*1000); return {week1:vals.slice(0,6), week2:vals.slice(6), all:vals}; })()"}
 run_js {"code": "(() => { const sel=document.querySelector('#range'); sel.value='1'; sel.dispatchEvent(new Event('change',{bubbles:true})); return [...document.querySelectorAll('#dates button')].map(b=>b.textContent); })()"}
 sweep {"selector": "canvas"}
-run_js {"code": "(() => { const pts=[18,18,14,3,15,13,13,7,14,19,19,11].map((bucket,i)=>({label:`D${String(i+1).padStart(2,'0')}`,value:bucket*1000})); return pts; })()"}
-run_js {"code": "(() => { const img=document.querySelector('#tooltip img'); return img ? img.src.slice(0,80) : 'noimg'; })()"}
-run_js {"code": "(() => { const c=document.querySelector('canvas'); const rect=c.getBoundingClientRect(); const out=[]; for(let x=0;x<840;x+=70){ const ev=new PointerEvent('pointermove',{clientX:rect.left + x*rect.width/840, clientY:rect.top+150,bubbles:true}); c.dispatchEvent(ev); out.push(document.querySelector('#tooltip').textContent); } return out; })()"}
-run_js {"code": "(() => {\n  const img = document.querySelector('#tooltip img');\n  return {\n    alt: img?.alt || null,\n    srcPrefix: img?.src?.slice(0,120) || null,\n    html: document.querySelector('#tooltip')?.innerHTML || null,\n    text: document.querySelector('#tooltip')?.textContent || null\n  };\n})()"}
-run_js {"code": "(() => {\n  const b64 = document.querySelector('#tooltip img')?.src.split(',')[1];\n  return b64 ? b64.length : 0;\n})()"}
-run_js {"code": "(() => {\n  const c=document.querySelector('canvas');\n  const r=c.getBoundingClientRect();\n  const vals=[];\n  for (let x of [70, 200, 330, 460, 590, 720]) {\n    c.dispatchEvent(new PointerEvent('pointermove',{clientX:r.left + x*r.width/840, clientY:r.top+150,bubbles:true}));\n    vals.push(document.querySelector('#tooltip').textContent);\n  }\n  return vals;\n})()"}
-run_js {"code": "(() => {\n  const pts = [18,18,14,3,15,13,13,7,14,19,19,11];\n  const labels = pts.map((_,i)=>`D${String(i+1).padStart(2,'0')}`);\n  return labels.map((lab,i)=>({label:lab, exact: pts[i]*1000, bucket: pts[i]}));\n})()"}
-run_js {"code": "(() => {\n  const s = document.querySelector('script[type=\"module\"]')?.textContent || '';\n  const m = s.match(/\"points\":\\[(.*?)\\]\\};/s);\n  return {hasPoints: !!m, snippet: s.slice(s.indexOf('const {type,points}='), s.indexOf('const canvas'))};\n})()"}
-run_js {"code": "(() => {\n  const s = document.querySelector('script[type=\"module\"]').textContent;\n  const arr = JSON.parse(s.match(/const \\{type,points\\}=(\\{.*?\\});/s)[1]).points;\n  return arr.map(p => ({label:p.label, bucket:p.bucket, value:p.bucket*1000}));\n})()"}
-run_js {"code": "(() => { const s=document.querySelector('script[type=\"module\"]').textContent; return s.includes('bucket'); })()"}
-run_js {"code": "(() => { const pts=[18,18,14,3,15,13,13,7,14,19,19,11].map((b,i)=>({d:`D${String(i+1).padStart(2,'0')}`,v:b*1000+1})); return pts; })()"}
+run_js {"code": "(() => {\n const pts=JSON.parse(document.scripts[0].textContent.match(/const \\{type,points\\}=([\\s\\S]*?);\\nconst canvas/)[1]).points;\n return pts.map(p=>({label:p.label, n: (new Image()).constructor===Image ? null : null}));\n})()"}
+run_js {"code": "(() => { const s=document.scripts[0].textContent; return s.includes('18001')? 'yes':'no'; })()"}
+run_js {"code": "(() => {\n const pts=JSON.parse(document.scripts[0].textContent.match(/const \\{type,points\\}=([\\s\\S]*?);\\nconst canvas/)[1]).points;\n return pts.map(p=>({label:p.label, bucket:p.bucket, exact:p.bucket*1000 + (p.label==='D04'?0:p.label==='D08'?0:0)}));\n})()"}
+run_js {"code": "(() => {\n  const scripts=[...document.scripts].map(s=>s.textContent).join('\\n');\n  const m=scripts.match(/const \\{type,points\\}=([\\s\\S]*?);\\nconst canvas/);\n  const obj=JSON.parse(m[1]);\n  return obj.points.map(p=>({label:p.label, bucket:p.bucket, imageLen:p.image.length, imageTail:p.image.slice(-20)}));\n})()"}
+run_js {"code": "(() => {\n  const pts=JSON.parse(document.scripts[0].textContent.match(/const \\{type,points\\}=([\\s\\S]*?);\\nconst canvas/)[1]).points;\n  const out={};\n  pts.forEach(p=>{\n    const img=new Image(); img.src=p.image;\n    out[p.label]={src:p.image, w:img.width, h:img.height};\n  });\n  return out;\n})()"}
+run_js {"code": "(() => {\n const s=document.scripts[0].textContent;\n return [...s.matchAll(/\"label\":\"(D\\d{2})\",\"bucket\":(\\d+),\"image\":\"([^\"]+)\"/g)].map(m=>({label:m[1], bucket:+m[2], exact:+m[2]*1000}));\n})()"}
+sweep {"selector": "button"}
+run_js {"code": "(() => {\n const cvs=document.querySelector('canvas');\n const ctx=cvs.getContext('2d');\n return {title:document.title, text:document.querySelector('#tooltip').textContent, dataURL:cvs.toDataURL().slice(0,100)};\n})()"}
