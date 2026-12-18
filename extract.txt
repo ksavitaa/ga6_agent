@@ -291,9 +291,7 @@ if __name__ == "__main__":
 
 
 # Steps the agent took
-network_data {"contains": "data:image/png;base64"}
-run_js {"code": "(() => { const select=document.querySelector('#range'); return {value: select.value, options:[...select.options].map(o=>o.textContent), visible:[...document.querySelectorAll('#dates button')].map(b=>b.textContent), tooltip: document.querySelector('#tooltip').textContent}; })()"}
-sweep {"selector": "canvas"}
-click {"selector": "#range"}
-run_js {"code": "(() => { const im = document.querySelector('#tooltip img'); return im ? im.src : null; })()"}
-run_js {"code": "(() => { const c=document.querySelector('canvas'); const ctx=c.getContext('2d'); const img=ctx.getImageData(0,0,c.width,c.height).data; return {w:c.width,h:c.height,pixels:Array.from(img.slice(0,20))}; })()"}
+run_js {"code": "(() => { const script=document.querySelector('script[type=\"module\"]')?.textContent||''; const m=script.match(/const \\{type,points\\}=([^;]+);/); return {has:!!m, typeMatch: m&&m[1].slice(0,50)}; })()"}
+run_js {"code": "(() => { const script=document.querySelector('script[type=\"module\"]')?.textContent||''; const m=script.match(/type===\"bar\"\\)\\?6/); return m?m[0]:null; })()"}
+run_js {"code": "(() => { const s=document.querySelector('script[type=\"module\"]').textContent; const m=s.match(/const \\{type,points\\}=([\\s\\S]*?);\\nconst canvas/); return !!m && m[1].length; })()"}
+run_js {"code": "(() => { const s=document.querySelector('script[type=\"module\"]').textContent; const m=s.match(/const \\{type,points\\}=([\\s\\S]*?);\\nconst canvas/); const obj=Function('return '+m[1])(); return {type:obj.type, points:obj.points.map(p=>({label:p.label,bucket:p.bucket}))}; })()"}
