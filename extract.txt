@@ -291,16 +291,4 @@ if __name__ == "__main__":
 
 
 # Steps the agent took
-network_data {"contains": "data:image/png;base64"}
-run_js {"code": "(() => { const imgs=[...document.querySelectorAll('script')].map(s=>s.textContent).join('\\n'); return imgs.match(/\"label\":\"D\\d+\",\"bucket\":\\d+/g); })()"}
-run_js {"code": "(() => { const out={}; const sel=document.querySelector('#range'); const canvas=document.querySelector('canvas'); const results=[]; for (let w=0; w<2; w++){ sel.value=String(w); sel.dispatchEvent(new Event('change',{bubbles:true})); const btns=[...document.querySelectorAll('#dates button')].map(b=>b.textContent); results.push(btns); } return results; })()"}
-run_js {"code": "(() => { const s=[...document.querySelectorAll('script')].map(x=>x.textContent).join('\\n'); const m=[...s.matchAll(/\"label\":\"(D\\d+)\",\"bucket\":(\\d+)/g)].map(x=>({d:x[1],b:+x[2]})); return m; })()"}
-run_js {"code": "(() => { const img=[...document.querySelectorAll('script')].map(x=>x.textContent).join('\\n').match(/image\":\"data:image\\/png;base64,([^\"]+)\"/g); return img ? img.length : 0; })()"}
-sweep {"selector": "canvas"}
-run_js {"code": "(() => { const pts=[18,18,14,3,15,13,13,7,14,19,19,11].map((b,i)=>({d:'D'+String(i+1).padStart(2,'0'),b})); return pts.map(p=>({d:p.d,approx:p.b*13000})); })()"}
-run_js {"code": "(() => { const script=[...document.querySelectorAll('script')].map(x=>x.textContent).join('\\n'); const vals=[...script.matchAll(/bucket\":(\\d+),\"image\":\"data:image\\/png;base64,([^\"]+)\"/g)].map(m=>({b:+m[1],len:m[2].length,src:m[2].slice(0,30)})); return vals; })()"}
-sweep {"selector": "canvas"}
-run_js {"code": "(() => { const sel=document.querySelector('#range'); const out={}; for(const w of [0,1]){ sel.value=String(w); sel.dispatchEvent(new Event('change',{bubbles:true})); const pts=[...document.querySelectorAll('#dates button')].map((b,i)=>{ b.click(); const t=document.querySelector('#tooltip').textContent; return t;}); out['week'+(w+1)] = pts; } return out; })()"}
-run_js {"code": "(() => { const s=[...document.querySelectorAll('script')].map(x=>x.textContent).join('\\n'); const arr=[...s.matchAll(/\"label\":\"(D\\d+)\",\"bucket\":(\\d+),\"image\":\"data:image\\/png;base64,([^\"]+)\"/g)].map(m=>({d:m[1],b:+m[2],img:m[3]})); return arr; })()"}
-run_js {"code": "(() => { const arr=[...document.querySelectorAll('script')].map(x=>x.textContent).join('\\n').match(/\"label\":\"D\\d+\",\"bucket\":\\d+,\"image\":\"data:image\\/png;base64,[^\"]+\"/g); return arr.length; })()"}
-run_js {"code": "(() => { const script=[...document.querySelectorAll('script')].map(x=>x.textContent).join('\\n'); const vals=[...script.matchAll(/\"label\":\"(D\\d+)\",\"bucket\":(\\d+),\"image\":\"data:image\\/png;base64,([^\"]+)\"/g)].map(m=>({d:m[1],b:+m[2],img:m[3]})); return vals.map(v=>({d:v.d,b:v.b,first:v.img.slice(0,80),len:v.img.length})); })()"}
+run_js {"code": "(()=>{const script=[...document.querySelectorAll('script[type=\"module\"]')].map(s=>s.textContent).join(''); const m=script.match(/\\{type,points\\}[^=]*=\\s*(\\{[\\s\\S]*?\\});/); return script.slice(0,2000);})()"}
